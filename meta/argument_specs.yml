@@ -105,7 +105,7 @@ argument_specs:
       kubernetes_traefik_version:
         type: str
         description: Traefik Helm chart version (ingress add-on).
-        default: 42.4.1
+        default: 43.0.0
       kubernetes_cert_manager_version:
         type: str
         description: cert-manager Helm chart version.
