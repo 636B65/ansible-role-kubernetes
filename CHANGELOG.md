@@ -6,6 +6,15 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI: renovatebot/github-action 48.0.1 (Renovate 45), ansible-lint 26.11.1,
+  ansible-core 2.21.7 on Python 3.12 (2.22.1 needs Python 3.13). The lock file
+  `.github/requirements/ci.txt` is generated with
+  `uv pip compile --universal --generate-hashes --no-header --no-annotate
+  --python-version 3.12`, so it keeps the Python 3.12 entries that Dependabot
+  dropped.
+
 ## [3.9.1] - 2026-12-03
 
 ### Changed
