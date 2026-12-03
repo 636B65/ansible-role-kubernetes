@@ -73,7 +73,7 @@ argument_specs:
       kubernetes_version:
         type: str
         description: Kubernetes release without the leading v, or "latest".
-        default: 1.36.5
+        default: 1.36.7
       kubernetes_cilium_version:
         type: str
         description: Cilium release without the leading v, or "latest".
@@ -613,7 +613,7 @@ argument_specs:
       kubernetes_version:
         type: str
         description: Kubernetes release without the leading v, or "latest".
-        default: 1.36.5
+        default: 1.36.7
       kubernetes_cilium_version:
         type: str
         description: Cilium release without the leading v, or "latest".

@@ -53,7 +53,7 @@ then rerun the playbook or run `kubectl uncordon <node>` yourself.
 1. Set the target release in your inventory or playbook variables:
 
    ```yaml
-   kubernetes_version: "1.36.6"
+   kubernetes_version: "1.36.8"
    ```
 
    For a minor upgrade, set the next minor release only, for example from

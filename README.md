@@ -305,7 +305,7 @@ All components are pinned in `defaults/main.yml`:
 
 | Variable | Default |
 | --- | --- |
-| `kubernetes_version` | `1.36.5` |
+| `kubernetes_version` | `1.36.7` |
 | `kubernetes_cilium_version` | `1.20.5` |
 | `kubernetes_cilium_cli_version` | `v0.20.3` |
 | `kubernetes_helm_version` | `v3.22.1` |

@@ -19,7 +19,7 @@
       ansible.builtin.set_fact:
         loginusername: tester
         kubernetes_api_vip: 192.0.2.10
-        kubernetes_resolved_version: 1.36.5
+        kubernetes_resolved_version: 1.36.7
         kubernetes_secrets_encryption_key_value: "{{ 'a' * 43 }}="
         # The defaults point at role_path, which only exists inside a role, so
         # the test lists the same skeletons by their path in the repository.
@@ -67,7 +67,7 @@
       ansible.builtin.assert:
         that:
           - "'apt-cache madison' in test_build_script"
-          - "'release=1.36.5' in test_build_script"
+          - "'release=1.36.7' in test_build_script"
           - "'dpkg-query' not in test_build_script"
           - "'dpkg-query' in lookup('file', test_output_dir ~ '/kubernetes-offline-stage-debs.sh')"
       vars:
@@ -93,7 +93,7 @@
       ansible.builtin.assert:
         that:
           - test_kubeadm | map(attribute='kind') | list == ['InitConfiguration', 'ClusterConfiguration']
-          - test_kubeadm[1].kubernetesVersion == 'v1.36.5'
+          - test_kubeadm[1].kubernetesVersion == 'v1.36.7'
           - test_kubeadm[1].controlPlaneEndpoint == '192.0.2.10:8443'
           - test_kubeadm[1].networking.podSubnet == '10.244.0.0/16'
           - test_kubeadm[0].localAPIEndpoint.advertiseAddress == '192.0.2.11'
@@ -218,7 +218,7 @@
         kubernetes_upgrade_cluster_configuration_current:
           apiVersion: kubeadm.k8s.io/v1beta4
           kind: ClusterConfiguration
-          kubernetesVersion: v1.36.5
+          kubernetesVersion: v1.36.7
           apiServer:
             extraArgs:
               - name: authorization-mode
@@ -233,7 +233,7 @@
     - name: Verify the merged kubeadm configuration
       ansible.builtin.assert:
         that:
-          - test_merged_configuration.kubernetesVersion == 'v1.36.5'
+          - test_merged_configuration.kubernetesVersion == 'v1.36.7'
           - test_merged_configuration.apiServer.extraArgs[0].value == 'Node,RBAC'
           - test_merged_configuration.apiServer.extraArgs | selectattr('name', 'equalto', 'audit-log-maxage') | list | length == 1
           - (test_merged_configuration.apiServer.extraArgs | selectattr('name', 'equalto', 'audit-log-maxage') | first).value == '30'
@@ -325,7 +325,7 @@
           - "kubernetes_velero_values.credentials.secretContents.cloud == '[default]\naws_access_key_id=AKIA\naws_secret_access_key=SECRET\n'"
           - kubernetes_velero_values.schedules.daily.schedule == '0 3 * * *'
           - kubernetes_velero_values.schedules.daily.template.ttl == '720h'
-          - kubernetes_velero_kubectl_image == 'registry.k8s.io/kubectl:v1.36.5'
+          - kubernetes_velero_kubectl_image == 'registry.k8s.io/kubectl:v1.36.7'
       vars:
         kubernetes_velero_enabled: true
         kubernetes_velero_bucket: velero

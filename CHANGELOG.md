@@ -6,6 +6,13 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.1] - 2026-12-03
+
+### Changed
+
+- Kubernetes 1.36.5 -> 1.36.7 (patch releases; Cilium 1.20 supports 1.36).
+  Existing clusters move with the rolling upgrade (`examples/upgrade.yml`).
+
 ## [3.9.0] - 2026-12-03
 
 ### Changed
@@ -394,7 +401,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.0...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.1...HEAD
+[3.9.1]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.6.0...v3.7.0
