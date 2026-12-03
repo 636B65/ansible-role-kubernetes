@@ -256,6 +256,7 @@ kubernetes_addons: >-
         'repo': 'https://traefik.github.io/charts',
         'version': kubernetes_traefik_version,
         'namespace': kubernetes_ingress_namespace,
+        'upgrade_crds': true,
         'values': kubernetes_traefik_values | combine(kubernetes_addons_extra_values['traefik'] | default({}), recursive=True),
       },
       {

@@ -45,6 +45,9 @@ the role runs Cilium with kube-proxy.
   [deploy-nginx-cilium-loadbalancer.md](deploy-nginx-cilium-loadbalancer.md)).
 - Traefik is the default IngressClass unless
   `kubernetes_ingress_default_class: false`.
+- Helm does not upgrade CRDs, so before every Traefik install or upgrade the
+  role applies the CRDs of the pinned chart with
+  `kubectl apply --server-side`.
 
 Example Ingress:
 

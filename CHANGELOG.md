@@ -6,6 +6,35 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-03
+
+### Changed
+
+- Component updates:
+  - Traefik chart 42.4.1 -> 43.0.0 (Traefik Proxy v3.8.0). The chart now
+    supports only Traefik Proxy v3.7+; with the Gateway API provider, Proxy
+    v3.8 needs the Gateway API v1.7.0 CRDs and `TCPRoute` objects on
+    `gateway.networking.k8s.io/v1`. Move your `TCPRoute` manifests before you
+    upgrade; the CRDs are applied by the role (below).
+  - kube-prometheus-stack chart 93.9.0 -> 94.2.2. 94.0.0 stops mounting
+    service account tokens into Alertmanager, Thanos Ruler and the admission
+    webhook by default and scopes the admission webhook job RBAC; 94.1.0 moves
+    to the prometheus-node-exporter 6 subchart.
+  - Argo CD chart 10.18.2 -> 10.20.2.
+  - velero-plugin-for-aws v1.14.4 -> v1.14.5.
+- CI: renovatebot/github-action 46.3.15, sigstore/cosign-installer 4.1.4,
+  github/codeql-action/upload-sarif 4.39.5.
+- Dependabot skips ossf/scorecard-action 2.6.0, whose published image is
+  missing from ghcr.io; the Scorecard workflow stays on v2.5.0.
+
+### Fixed
+
+- Traefik upgrades now update the CRDs that ship in the chart.
+  `helm upgrade` never touches a chart's `crds/` directory, so an existing
+  cluster kept the CRDs of the first installed chart. The role applies them
+  with `kubectl apply --server-side` before the upgrade, online and offline
+  (from the staged chart archive).
+
 ## [3.8.0] - 2026-11-24
 
 ### Added
@@ -365,7 +394,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.8.0...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.0...HEAD
+[3.9.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.5.0...v3.6.0
