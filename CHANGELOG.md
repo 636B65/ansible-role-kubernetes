@@ -6,8 +6,13 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.2] - 2026-12-03
+
 ### Changed
 
+- Component updates:
+  - kube-prometheus-stack chart 94.2.2 -> 94.4.1.
+  - Argo CD chart 10.20.2 -> 10.20.4.
 - CI: renovatebot/github-action 48.0.1 (Renovate 45), ansible-lint 26.11.1,
   ansible-core 2.21.7 on Python 3.12 (2.22.1 needs Python 3.13). The lock file
   `.github/requirements/ci.txt` is generated with
@@ -410,7 +415,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.1...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.2...HEAD
+[3.9.2]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.1...v3.9.2
 [3.9.1]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.0...v3.9.1
 [3.9.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.7.0...v3.8.0
