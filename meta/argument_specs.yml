@@ -85,7 +85,7 @@ argument_specs:
       kubernetes_helm_version:
         type: str
         description: Helm v3 release such as v3.22.1, or "latest".
-        default: v3.22.1
+        default: v3.22.2
       kubernetes_longhorn_version:
         type: str
         description: Longhorn release without the leading v, or "latest".
@@ -625,7 +625,7 @@ argument_specs:
       kubernetes_helm_version:
         type: str
         description: Helm v3 release such as v3.22.1, or "latest".
-        default: v3.22.1
+        default: v3.22.2
       kubernetes_longhorn_version:
         type: str
         description: Longhorn release without the leading v, or "latest".
