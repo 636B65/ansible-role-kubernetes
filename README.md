@@ -313,7 +313,7 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_metrics_server_version` | `v0.9.1` |
 | `kubernetes_prometheus_stack_version` | `94.5.0` |
 | `kubernetes_headlamp_version` | `0.46.0` |
-| `kubernetes_traefik_version` | `43.0.0` |
+| `kubernetes_traefik_version` | `43.1.0` |
 | `kubernetes_cert_manager_version` | `v1.21.3` |
 | `kubernetes_argocd_version` | `10.20.4` |
 | `kubernetes_velero_version` | `12.2.5` |
