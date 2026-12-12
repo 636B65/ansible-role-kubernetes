@@ -6,6 +6,17 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.4] - 2026-12-12
+
+### Fixed
+
+- `kubeadm init` and the control-plane `kubeadm join` failed when
+  registry.k8s.io answered 429 Too Many Requests, as they pull the images
+  without retrying. The role pulls the control-plane images first with
+  `kubeadm config images pull`, retried like the other downloads
+  (`kubernetes_download_retries`, `kubernetes_download_delay`). Not in offline
+  mode, where the images are already loaded.
+
 ## [3.9.3] - 2026-12-08
 
 ### Changed

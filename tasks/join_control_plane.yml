@@ -6,6 +6,27 @@
   tags:
     - join
 
+# kubeadm join pulls the images without retrying (see bootstrap.yml).
+- name: Pull the control-plane images on this controller
+  ansible.builtin.command:
+    argv:
+      - kubeadm
+      - config
+      - images
+      - pull
+      - --kubernetes-version=v{{ kubernetes_resolved_version }}
+      - --cri-socket=unix:///run/containerd/containerd.sock
+  register: kubernetes_control_plane_images
+  until: kubernetes_control_plane_images is succeeded
+  retries: "{{ kubernetes_download_retries }}"
+  delay: "{{ kubernetes_download_delay }}"
+  changed_when: true
+  when:
+    - not controller_kubelet_conf.stat.exists
+    - not kubernetes_offline_mode
+  tags:
+    - join
+
 - name: Join this controller to the Kubernetes control plane
   ansible.builtin.command: >-
     {{ hostvars[groups[kubernetes_control_plane_group][0]].kubernetes_join_command_for_cluster }}
