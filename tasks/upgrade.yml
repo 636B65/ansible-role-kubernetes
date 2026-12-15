@@ -26,27 +26,16 @@
   changed_when: false
   delegate_to: "{{ kubernetes_first_controller }}"
 
-- name: Read the kubelet version of this node
-  ansible.builtin.command:
-    argv:
-      - kubectl
-      - --kubeconfig
-      - "{{ kubernetes_admin_kubeconfig }}"
-      - get
-      - node
-      - "{{ inventory_hostname }}"
-      - --output
-      - jsonpath={.status.nodeInfo.kubeletVersion}
-  register: kubernetes_upgrade_kubelet_version
-  changed_when: false
-  delegate_to: "{{ kubernetes_first_controller }}"
+- name: Read the node's kubelet version and upgrade cordon
+  ansible.builtin.import_tasks: upgrade_node_state.yml
 
 - name: Set the upgrade versions
   ansible.builtin.set_fact:
     kubernetes_upgrade_target: "{{ kubernetes_resolved_version }}"
     kubernetes_upgrade_cluster_version: >-
       {{ (kubernetes_upgrade_server_version.stdout | from_json).serverVersion.gitVersion | regex_replace('^v', '') }}
-    kubernetes_upgrade_node_version: "{{ kubernetes_upgrade_kubelet_version.stdout | regex_replace('^v', '') }}"
+    kubernetes_upgrade_node_version: "{{ kubernetes_upgrade_node.status.nodeInfo.kubeletVersion | regex_replace('^v', '') }}"
+    kubernetes_upgrade_resume_cordon: "{{ kubernetes_upgrade_owns_cordon }}"
 
 - name: Validate the upgrade path
   ansible.builtin.assert:
@@ -177,7 +166,7 @@
       {{ kubernetes_upgrade_target }}{{
       ', API server reconfiguration pending' if kubernetes_upgrade_apiserver_reconfigure else '' }}.
       {{ 'Upgrading.' if kubernetes_upgrade_node_needed or kubernetes_upgrade_apiserver_reconfigure
-      else 'Nothing to do.' }}
+      else ('Checking unfinished upgrade cordon.' if kubernetes_upgrade_resume_cordon else 'Nothing to do.') }}
 
 - name: Upgrade this node
   when: kubernetes_upgrade_node_needed or kubernetes_upgrade_apiserver_reconfigure
@@ -228,6 +217,12 @@
       changed_when: true
       when: inventory_hostname != kubernetes_first_controller
 
+    - name: Claim the upgrade cordon without taking over a manually cordoned node
+      ansible.builtin.import_tasks: upgrade_cordon.yml
+      vars:
+        kubernetes_upgrade_cordon_acquire: true
+      when: kubernetes_upgrade_node_needed
+
     - name: Drain the node before restarting kubelet
       ansible.builtin.command:
         argv:
@@ -266,6 +261,9 @@
         daemon_reload: true
       when: kubernetes_upgrade_node_needed
 
+- name: Finish or resume the upgrade only once the node is healthy
+  when: kubernetes_upgrade_node_needed or kubernetes_upgrade_apiserver_reconfigure or kubernetes_upgrade_resume_cordon
+  block:
     - name: Wait for the node to report the target kubelet version
       ansible.builtin.command:
         argv:
@@ -297,17 +295,10 @@
       until: kubernetes_upgrade_apiserver_ready.status == 200
       when: inventory_hostname in groups[kubernetes_control_plane_group]
 
-    - name: Return the node to service
-      ansible.builtin.command:
-        argv:
-          - kubectl
-          - --kubeconfig
-          - "{{ kubernetes_admin_kubeconfig }}"
-          - uncordon
-          - "{{ inventory_hostname }}"
-      changed_when: true
-      delegate_to: "{{ kubernetes_first_controller }}"
-      when: kubernetes_upgrade_node_needed
+    - name: Return the node to service if this role cordoned it
+      ansible.builtin.import_tasks: upgrade_cordon.yml
+      vars:
+        kubernetes_upgrade_cordon_acquire: false
 
 - name: Read the installed Cilium version
   ansible.builtin.command:

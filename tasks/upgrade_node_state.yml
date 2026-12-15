@@ -1,0 +1,24 @@
+---
+- name: Read current upgrade node state
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig
+      - "{{ kubernetes_admin_kubeconfig }}"
+      - get
+      - node
+      - "{{ inventory_hostname }}"
+      - --output
+      - json
+  register: kubernetes_upgrade_node_result
+  changed_when: false
+  delegate_to: "{{ kubernetes_first_controller }}"
+
+- name: Parse current upgrade node state
+  ansible.builtin.set_fact:
+    kubernetes_upgrade_node: "{{ kubernetes_upgrade_node_result.stdout | from_json }}"
+
+- name: Determine whether the role owns the node's cordon
+  ansible.builtin.set_fact:
+    kubernetes_upgrade_owns_cordon: >-
+      {{ (kubernetes_upgrade_node.metadata.annotations | default({})).get(kubernetes_upgrade_cordon_annotation) == 'true' }}
