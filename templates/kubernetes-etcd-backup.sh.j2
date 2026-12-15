@@ -37,7 +37,11 @@ if [ ! -s "/var/lib/etcd/${partial_name}" ]; then
 fi
 
 snapshot="${backup_directory}/etcd-snapshot-${host}-${timestamp}.db"
-mv "/var/lib/etcd/${partial_name}" "${snapshot}"
+archive="${backup_directory}/kubernetes-config-${host}-${timestamp}.tar.gz"
+# Never advertise a completed snapshot when its recovery archive failed.
+staging="$(mktemp -d "${backup_directory}/.etcd-backup.XXXXXXXX")"
+trap 'rm -f "${staging}/snapshot" "${staging}/config"; rmdir "${staging}"' EXIT
+mv "/var/lib/etcd/${partial_name}" "${staging}/snapshot"
 
 hardening_directory={{ kubernetes_hardening_directory | quote }}
 configuration_paths=(--directory /etc/kubernetes pki)
@@ -45,8 +49,11 @@ if [ -d "${hardening_directory}" ]; then
     configuration_paths+=(--directory / "${hardening_directory#/}")
 fi
 tar --create --gzip \
-    --file "${backup_directory}/kubernetes-config-${host}-${timestamp}.tar.gz" \
+    --file "${staging}/config" \
     "${configuration_paths[@]}"
+
+mv "${staging}/config" "${archive}"
+mv "${staging}/snapshot" "${snapshot}"
 
 find "${backup_directory}" -maxdepth 1 -type f \
     \( -name 'etcd-snapshot-*.db' -o -name 'kubernetes-config-*.tar.gz' \) \
