@@ -1,0 +1,9 @@
+---
+- name: Require each target to be a Debian-family Kubernetes inventory host
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == "Debian"
+      - inventory_hostname in groups[kubernetes_control_plane_group] or inventory_hostname in groups[kubernetes_worker_group]
+    fail_msg: >-
+      {{ inventory_hostname }} must be a Debian-family host in either
+      {{ kubernetes_control_plane_group }} or {{ kubernetes_worker_group }}.

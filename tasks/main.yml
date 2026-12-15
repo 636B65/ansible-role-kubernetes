@@ -1,8 +1,7 @@
 ---
-- name: Validate cluster configuration
+- name: Validate shared cluster configuration
   ansible.builtin.assert:
     that:
-      - ansible_os_family == "Debian"
       - kubernetes_control_plane_group in groups
       - kubernetes_worker_group in groups
       - groups[kubernetes_control_plane_group] | length >= 1
@@ -10,11 +9,15 @@
       - kubernetes_api_vip != "192.168.1.100"
       - kubernetes_keepalived_auth_pass != "changeme"
       - kubernetes_keepalived_auth_pass | length <= 8
-      - inventory_hostname in groups[kubernetes_control_plane_group] or inventory_hostname in groups[kubernetes_worker_group]
     fail_msg: >-
-      Configure Debian-family hosts in both Kubernetes groups, a real API VIP,
+      Configure hosts in both Kubernetes groups, a real API VIP,
       and a Keepalived password of at most eight characters.
   run_once: true
+  tags:
+    - always
+
+- name: Validate every target host before making changes
+  ansible.builtin.import_tasks: validate_host.yml
   tags:
     - always
 

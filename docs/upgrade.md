@@ -19,17 +19,18 @@ workers. On each node it:
 3. Points the Kubernetes apt repository at the target minor release.
 4. Upgrades `kubeadm`, then runs `kubeadm upgrade apply` on the first
    controller or `kubeadm upgrade node` on every other node.
-5. Drains the node, upgrades `kubelet` and `kubectl`, restarts kubelet, waits
-   for the node to report the new version and `Ready`, and uncordons it.
+5. Cordons and drains the node, upgrades `kubelet` and `kubectl`, restarts
+   kubelet, waits for the node to report the new version and `Ready`, and
+   removes only the cordon created by the role.
 6. Holds the packages again.
 
-Nodes that already run the target version are skipped, so you can rerun the
-playbook after fixing a failed node. The first controller must finish first:
+Nodes that already run the target version skip package installation, but
+still complete a pending role-owned cordon or API server reconfiguration. The first controller must finish first:
 the other nodes refuse to upgrade while the control plane still runs the old
 version.
 
-A failed drain or upgrade leaves the node cordoned on purpose. Fix the cause,
-then rerun the playbook or run `kubectl uncordon <node>` yourself.
+A failed drain or upgrade leaves the node cordoned on purpose. Fix the cause
+and rerun the playbook to check readiness and release any cordon it created.
 
 ## Before you upgrade
 
@@ -102,3 +103,13 @@ by the next normal run of the `observability` and `cilium_offline` tags.
 The upgrade flow also applies the role's API server hardening settings to an
 existing cluster, even when no version changes. See
 [API server hardening](hardening.md) for the steps.
+
+### Resuming an interrupted node upgrade
+
+During a rolling upgrade the role records the cordon it creates on the
+Kubernetes node. Re-run the same upgrade after fixing the reported problem:
+the role checks the node's version and readiness, then clears its previous
+cordon even if the package versions already match. Nodes cordoned before the
+role started are not automatically uncordoned. If an upgrade was interrupted
+before this tracking was available, verify the node's health and investigate
+its cordon manually rather than assuming it belongs to the role.

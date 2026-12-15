@@ -1,0 +1,32 @@
+---
+- name: Refresh the node state before updating its cordon
+  ansible.builtin.import_tasks: upgrade_node_state.yml
+
+- name: Update the role-owned upgrade cordon atomically
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig
+      - "{{ kubernetes_admin_kubeconfig }}"
+      - patch
+      - node
+      - "{{ inventory_hostname }}"
+      - --type=merge
+      - --patch
+      - >-
+        {{
+          {
+            'metadata': {
+              'resourceVersion': kubernetes_upgrade_node.metadata.resourceVersion,
+              'annotations': {
+                kubernetes_upgrade_cordon_annotation: 'true' if kubernetes_upgrade_cordon_acquire else none
+              }
+            },
+            'spec': {'unschedulable': kubernetes_upgrade_cordon_acquire}
+          } | to_json
+        }}
+  changed_when: true
+  delegate_to: "{{ kubernetes_first_controller }}"
+  when: >-
+    (kubernetes_upgrade_cordon_acquire and not (kubernetes_upgrade_node.spec.unschedulable | default(false)))
+    or (not kubernetes_upgrade_cordon_acquire and kubernetes_upgrade_owns_cordon)

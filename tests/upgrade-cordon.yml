@@ -1,0 +1,106 @@
+---
+- name: Test upgrade resumption and cordon ownership without a cluster
+  hosts: test-worker01:test-worker02
+  serial: 1
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    kubernetes_hardening_enabled: false
+    kubernetes_version: 1.36.7
+    expected_manual: "{{ inventory_hostname == 'test-worker02' }}"
+    marker: ansible-role-kubernetes.636b65.github.io/upgrade-cordon
+  tasks:
+    - name: Create temporary fixture directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: fixture
+
+    - name: Exercise upgrade recovery against the mock node
+      environment:
+        PATH: "{{ fixture.path }}:{{ lookup('env', 'PATH') }}"
+        MOCK_NODE_STATE: "{{ fixture.path }}/node.json"
+      block:
+        - name: Install local kubectl fixture
+          ansible.builtin.copy:
+            src: mock-kubectl.py
+            dest: "{{ fixture.path }}/kubectl"
+            mode: "0700"
+
+        - name: Provide a target-version node cordoned by the role or an administrator
+          ansible.builtin.copy:
+            dest: "{{ fixture.path }}/node.json"
+            mode: "0600"
+            content: >-
+              {{
+                {
+                  'metadata': {
+                    'resourceVersion': '10',
+                    'annotations': {} if expected_manual else {marker: 'true'}
+                  },
+                  'spec': {'unschedulable': true},
+                  'status': {'nodeInfo': {'kubeletVersion': 'v1.36.7'}}
+                } | to_json
+              }}
+
+        - name: Run the rolling-upgrade entry point at the target version
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: upgrade
+
+        - name: Assert that only the role-owned cordon was removed
+          ansible.builtin.assert:
+            that:
+              - node.spec.unschedulable == expected_manual
+              - marker not in node.metadata.annotations
+              - node.metadata.resourceVersion == ('10' if expected_manual else '11')
+          vars:
+            node: "{{ lookup('file', fixture.path ~ '/node.json') | from_json }}"
+
+        - name: Exercise a new cordon and a repeated request
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: upgrade_cordon
+          vars:
+            kubernetes_upgrade_cordon_acquire: true
+          loop: [first, repeated]
+
+        - name: Assert ownership was acquired only once and never over a manual cordon
+          ansible.builtin.assert:
+            that:
+              - node.spec.unschedulable
+              - node.metadata.annotations.get(marker) == (none if expected_manual else 'true')
+              - node.metadata.resourceVersion == ('10' if expected_manual else '12')
+          vars:
+            node: "{{ lookup('file', fixture.path ~ '/node.json') | from_json }}"
+      always:
+        - name: Remove mock kubectl files
+          ansible.builtin.file:
+            path: "{{ fixture.path }}"
+            state: absent
+
+- name: Verify that target validation runs on each host
+  hosts: test-worker01:test-worker02
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_os_family: "{{ 'Debian' if inventory_hostname == 'test-worker01' else 'RedHat' }}"
+  tasks:
+    - name: Validate the fixture host
+      block:
+        - name: Run real host validation
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: validate_host
+
+        - name: Reject a mistakenly admitted unsupported host
+          ansible.builtin.assert:
+            that:
+              - inventory_hostname == "test-worker01"
+      rescue:
+        - name: Check that the unsupported host failed in role validation
+          ansible.builtin.assert:
+            that:
+              - inventory_hostname == "test-worker02"
+              - ansible_failed_task.name == "Require each target to be a Debian-family Kubernetes inventory host"

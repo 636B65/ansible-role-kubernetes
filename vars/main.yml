@@ -1,6 +1,7 @@
 ---
 kubernetes_cri_socket: unix:///run/containerd/containerd.sock
 kubernetes_admin_kubeconfig: /etc/kubernetes/admin.conf
+kubernetes_upgrade_cordon_annotation: ansible-role-kubernetes.636b65.github.io/upgrade-cordon
 kubernetes_first_controller: "{{ groups[kubernetes_control_plane_group][0] }}"
 kubernetes_cluster_hosts: "{{ (groups[kubernetes_control_plane_group] + groups[kubernetes_worker_group]) | unique | list }}"
 # Cluster address of every node: kubernetes_node_ip from the host's inventory
