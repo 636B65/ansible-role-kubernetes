@@ -6,6 +6,13 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.6] - 2026-12-15
+
+### Fixed
+
+- Stage the etcd snapshot and configuration archive together. A failed
+  archive no longer leaves a new snapshot with an incomplete recovery file.
+
 ## [3.9.5] - 2026-12-15
 
 ### Fixed
@@ -443,7 +450,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.5...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.6...HEAD
+[3.9.6]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.5...v3.9.6
 [3.9.5]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.4...v3.9.5
 [3.9.4]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.3...v3.9.4
 [3.9.3]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.2...v3.9.3
