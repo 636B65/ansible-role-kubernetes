@@ -147,6 +147,13 @@ internet access. The [Headlamp](docs/headlamp.md) web UI is installed in the
 `kubectl -n headlamp port-forward service/headlamp 8080:80` and sign in with a
 token. Run the `observability` tag to apply changes.
 
+When upgrading kube-prometheus-stack from 94.x to 96.x, follow the
+[upstream migration notes](https://github.com/prometheus-community/helm-charts/blob/kube-prometheus-stack-96.2.1/charts/kube-prometheus-stack/UPGRADE.md).
+Remove legacy Grafana sidecar authentication overrides if you customized
+the chart. Rotate the Grafana admin password if untrusted users could
+create labeled ConfigMaps or Secrets in watched namespaces. If you mirror
+images, include the new distroless Alertmanager image.
+
 ## Configure before running
 
 1. **Inventory:** Copy `examples/inventory.yml` to your own inventory, name
