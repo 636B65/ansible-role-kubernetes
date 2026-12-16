@@ -147,6 +147,13 @@ internet access. The [Headlamp](docs/headlamp.md) web UI is installed in the
 `kubectl -n headlamp port-forward service/headlamp 8080:80` and sign in with a
 token. Run the `observability` tag to apply changes.
 
+When upgrading kube-prometheus-stack from 94.x to 96.x, follow the
+[upstream migration notes](https://github.com/prometheus-community/helm-charts/blob/kube-prometheus-stack-96.2.1/charts/kube-prometheus-stack/UPGRADE.md).
+Remove legacy Grafana sidecar authentication overrides if you customized
+the chart. Rotate the Grafana admin password if untrusted users could
+create labeled ConfigMaps or Secrets in watched namespaces. If you mirror
+images, include the new distroless Alertmanager image.
+
 ## Configure before running
 
 1. **Inventory:** Copy `examples/inventory.yml` to your own inventory, name
@@ -311,11 +318,11 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_helm_version` | `v3.22.2` |
 | `kubernetes_longhorn_version` | `1.13.0` |
 | `kubernetes_metrics_server_version` | `v0.9.1` |
-| `kubernetes_prometheus_stack_version` | `94.5.0` |
+| `kubernetes_prometheus_stack_version` | `96.2.1` |
 | `kubernetes_headlamp_version` | `0.46.0` |
-| `kubernetes_traefik_version` | `43.1.0` |
+| `kubernetes_traefik_version` | `43.3.0` |
 | `kubernetes_cert_manager_version` | `v1.21.3` |
-| `kubernetes_argocd_version` | `10.20.4` |
+| `kubernetes_argocd_version` | `10.20.12` |
 | `kubernetes_velero_version` | `12.2.5` |
 | `kubernetes_velero_aws_plugin_version` | `v1.14.5` |
 

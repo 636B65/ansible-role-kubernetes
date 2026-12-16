@@ -6,6 +6,23 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.7] - 2026-12-16
+
+### Security
+
+- Update the optional Traefik chart from 43.1.0 to 43.3.0. Traefik 3.8.2
+  includes the [3.8.1 security fixes](https://github.com/traefik/traefik/releases/tag/v3.8.1).
+- Update the Argo CD chart from 10.20.4 to 10.20.12.
+  [Argo CD 3.6.6](https://github.com/argoproj/argo-cd/releases/tag/v3.6.6)
+  bundles Helm 4.3.3. Charts with external JSON schema references must
+  bundle those references locally. The controller host still uses Helm 3.
+- Update kube-prometheus-stack from 94.5.0 to 96.2.1 for the Grafana
+  chart 15.0.0 fix and the [Prometheus 3.17.0 security updates](https://github.com/prometheus/prometheus/releases/tag/v3.17.0).
+  See the [upgrade notes](README.md#observability) before applying.
+
+These add-ons remain opt-in. Rebuild offline bundles for Traefik and
+Argo CD before updating offline clusters.
+
 ## [3.9.6] - 2026-12-15
 
 ### Fixed
@@ -450,7 +467,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.6...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.7...HEAD
+[3.9.7]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.6...v3.9.7
 [3.9.6]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.5...v3.9.6
 [3.9.5]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.4...v3.9.5
 [3.9.4]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.3...v3.9.4
