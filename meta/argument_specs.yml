@@ -73,11 +73,11 @@ argument_specs:
       kubernetes_version:
         type: str
         description: Kubernetes release without the leading v, or "latest".
-        default: 1.36.7
+        default: 1.36.8
       kubernetes_cilium_version:
         type: str
         description: Cilium release without the leading v, or "latest".
-        default: 1.20.5
+        default: 1.20.6
       kubernetes_cilium_cli_version:
         type: str
         description: Cilium CLI release such as v0.20.1, or "latest".
@@ -613,11 +613,11 @@ argument_specs:
       kubernetes_version:
         type: str
         description: Kubernetes release without the leading v, or "latest".
-        default: 1.36.7
+        default: 1.36.8
       kubernetes_cilium_version:
         type: str
         description: Cilium release without the leading v, or "latest".
-        default: 1.20.5
+        default: 1.20.6
       kubernetes_cilium_cli_version:
         type: str
         description: Cilium CLI release such as v0.20.1, or "latest".

@@ -6,6 +6,15 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.8] - 2026-12-19
+
+### Changed
+
+- Update Kubernetes from 1.36.7 to 1.36.8 and Cilium from 1.20.5 to
+  1.20.6. Use the rolling upgrade playbook for existing clusters.
+- Update the Renovate action to 48.0.3 and the CodeQL SARIF uploader
+  to 4.39.7.
+
 ## [3.9.7] - 2026-12-16
 
 ### Security
@@ -467,7 +476,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.7...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.8...HEAD
+[3.9.8]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.7...v3.9.8
 [3.9.7]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.6...v3.9.7
 [3.9.6]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.5...v3.9.6
 [3.9.5]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.4...v3.9.5
