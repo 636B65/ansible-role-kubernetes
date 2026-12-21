@@ -317,7 +317,7 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_cilium_cli_version` | `v0.20.3` |
 | `kubernetes_helm_version` | `v3.22.2` |
 | `kubernetes_longhorn_version` | `1.13.0` |
-| `kubernetes_metrics_server_version` | `v0.9.1` |
+| `kubernetes_metrics_server_version` | `v0.9.2` |
 | `kubernetes_prometheus_stack_version` | `96.2.1` |
 | `kubernetes_headlamp_version` | `0.46.0` |
 | `kubernetes_traefik_version` | `43.3.0` |
