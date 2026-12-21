@@ -38,7 +38,7 @@ kubernetes_cilium_cli_version: "v0.20.3"
 # renovate: datasource=github-releases depName=helm/helm
 kubernetes_helm_version: "v3.22.2"
 # renovate: datasource=github-releases depName=longhorn/longhorn
-kubernetes_longhorn_version: "1.13.0"
+kubernetes_longhorn_version: "1.13.1"
 # renovate: datasource=github-releases depName=kubernetes-sigs/metrics-server
 kubernetes_metrics_server_version: "v0.9.1"
 # renovate: datasource=helm registryUrl=https://prometheus-community.github.io/helm-charts depName=kube-prometheus-stack
