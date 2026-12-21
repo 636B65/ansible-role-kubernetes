@@ -321,7 +321,7 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_prometheus_stack_version` | `96.2.1` |
 | `kubernetes_headlamp_version` | `0.46.0` |
 | `kubernetes_traefik_version` | `43.3.0` |
-| `kubernetes_cert_manager_version` | `v1.21.3` |
+| `kubernetes_cert_manager_version` | `v1.22.0` |
 | `kubernetes_argocd_version` | `10.20.12` |
 | `kubernetes_velero_version` | `12.2.5` |
 | `kubernetes_velero_aws_plugin_version` | `v1.14.5` |
