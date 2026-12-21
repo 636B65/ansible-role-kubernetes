@@ -323,7 +323,7 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_traefik_version` | `43.3.0` |
 | `kubernetes_cert_manager_version` | `v1.21.3` |
 | `kubernetes_argocd_version` | `10.20.12` |
-| `kubernetes_velero_version` | `12.2.5` |
+| `kubernetes_velero_version` | `12.2.6` |
 | `kubernetes_velero_aws_plugin_version` | `v1.14.5` |
 
 Set a value to `latest` to resolve the newest stable release at runtime
