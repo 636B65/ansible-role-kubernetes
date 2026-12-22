@@ -122,7 +122,12 @@ not available in offline mode.
 A bundle contains one Kubernetes release. To upgrade, stage a new bundle on an
 online cluster that already runs the target versions, copy it to every
 offline node, set the new versions, and run `examples/upgrade.yml` with
-`kubernetes_offline_mode: true`.
+`kubernetes_offline_mode: true`. The playbook imports the new images on every
+node before it upgrades the first controller. With
+`kubernetes_upgrade_cilium: true` it also upgrades Cilium from the staged
+chart; the new release is the one the bundle was built with. A playbook of
+your own needs the same first play, because the
+new Cilium starts on all nodes at once.
 
 ## Images for later workloads
 

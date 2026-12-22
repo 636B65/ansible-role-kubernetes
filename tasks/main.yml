@@ -242,7 +242,11 @@
 
 - name: Install Helm on the controllers
   ansible.builtin.import_tasks: helm.yml
-  when: kubernetes_registry_enabled or kubernetes_headlamp_enabled or kubernetes_addons_enabled | length > 0
+  when: >-
+    kubernetes_registry_enabled
+    or kubernetes_headlamp_enabled
+    or kubernetes_prometheus_stack_enabled
+    or kubernetes_addons_enabled | length > 0
   tags:
     - helm
     - registry

@@ -1,7 +1,7 @@
 ---
-# Install Helm on the controllers. Headlamp and the Cilium offline assets use
-# it. main.yml imports this file when the registry or Headlamp is enabled, with
-# tags that cover both, so it runs on its own for either.
+# Install Helm on the controllers. Headlamp, the add-ons, kube-prometheus-stack
+# and the Cilium offline assets use it. main.yml imports this file when any of
+# them is enabled, with tags that cover them, so it runs on its own for each.
 - name: Validate the Helm architecture
   ansible.builtin.assert:
     that:

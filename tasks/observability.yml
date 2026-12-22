@@ -197,8 +197,10 @@
       - --namespace
       - "{{ kubernetes_prometheus_stack_namespace }}"
       - --create-namespace
-      - --set-string
-      - grafana.adminPassword={{ kubernetes_grafana_admin_password }}
+      # On stdin: --set splits the password at commas, and the process list
+      # shows the arguments.
+      - --values
+      - "-"
       # helm upgrade does not update CRDs; the chart's upgrade job does, so
       # new chart versions (such as 92 -> 93) need no manual kubectl apply.
       - --set
@@ -206,6 +208,7 @@
       - --wait
       - --timeout
       - 15m
+    stdin: "{{ {'grafana': {'adminPassword': kubernetes_grafana_admin_password | string}} | to_json }}"
   environment:
     KUBECONFIG: "{{ kubernetes_admin_kubeconfig }}"
   changed_when: true

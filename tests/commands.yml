@@ -1,0 +1,143 @@
+---
+- name: Check the commands the role runs, with stand-ins for the cluster tools
+  # A worker posing as the first controller: that path has no files in
+  # /etc/kubernetes to read.
+  hosts: test-worker01
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_architecture: x86_64
+    kubernetes_hardening_enabled: false
+    kubernetes_version: 1.36.7
+    kubernetes_cilium_version: 1.20.6
+    calls: "{{ lookup('file', fixture.path ~ '/log').splitlines() | map('from_json') | list }}"
+    commands: "{{ calls | map(attribute='command') | list }}"
+  tasks:
+    - name: Create a temporary fixture directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: fixture
+
+    - name: Run the role tasks against the stand-ins
+      environment:
+        PATH: "{{ fixture.path }}:{{ lookup('env', 'PATH') }}"
+        MOCK_LOG: "{{ fixture.path }}/log"
+      block:
+        - name: Install the stand-ins
+          ansible.builtin.copy:
+            src: mock-command.py
+            dest: "{{ fixture.path }}/{{ item }}"
+            mode: "0700"
+          loop: [cilium, ctr, helm, kubeadm, kubectl]
+
+        - name: Create the directories of an offline bundle
+          ansible.builtin.file:
+            path: "{{ fixture.path }}/bundle/{{ item }}"
+            state: directory
+            mode: "0700"
+          loop: [images, cilium/cilium]
+
+        - name: Write the image list and the Cilium chart of the bundle
+          ansible.builtin.copy:
+            dest: "{{ fixture.path }}/bundle/{{ item.path }}"
+            content: "{{ item.content }}"
+            mode: "0600"
+          loop:
+            - path: images/images.txt
+              content: "quay.io/cilium/cilium:v1.20.6\n"
+            - path: cilium/cilium/Chart.yaml
+              content: "name: cilium\nversion: 1.20.6\n"
+
+        - name: Pack the Cilium chart
+          ansible.builtin.command:
+            argv: [tar, -czf, cilium-v1.20.6.tgz, cilium]
+            chdir: "{{ fixture.path }}/bundle/cilium"
+          changed_when: true
+
+        - name: Run the upgrade tasks in offline mode
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: upgrade
+          vars:
+            kubernetes_offline_mode: true
+            kubernetes_offline_assets_directory: "{{ fixture.path }}/bundle"
+            kubernetes_upgrade_cilium: true
+            kubernetes_first_controller: test-worker01
+
+        - name: Verify that the upgrade used the bundle
+          ansible.builtin.assert:
+            that:
+              - commands | select('match', '^ctr .* images import .*/bundle/images/quay.io_cilium_cilium_v1.20.6.tar$') | list | length == 1
+              - "'cilium upgrade --version 1.20.6 --chart-directory /tmp/cilium' in commands"
+
+        - name: Install kube-prometheus-stack
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: observability
+          vars:
+            kubernetes_first_controller: test-worker01
+            kubernetes_metrics_server_enabled: false
+            kubernetes_hubble_enabled: false
+            kubernetes_prometheus_stack_enabled: true
+            kubernetes_grafana_admin_password: 'comma,equals=back\slash'
+
+        - name: Verify that Helm gets the Grafana password unchanged and only on stdin
+          ansible.builtin.assert:
+            that:
+              - (helm_call.stdin | from_json).grafana.adminPassword == 'comma,equals=back\slash'
+              - "'comma' not in helm_call.command"
+          vars:
+            helm_call: "{{ calls | selectattr('command', 'match', '^helm upgrade') | first }}"
+
+        - name: Provide the join credentials of the first controller
+          ansible.builtin.set_fact:
+            kubernetes_join_command_for_cluster: kubeadm join
+            kubernetes_control_plane_certificate_key: key
+          delegate_to: test-cp
+          delegate_facts: true
+
+        - name: Join a controller to a cluster that runs an older release than the pinned one
+          ansible.builtin.include_role:
+            name: ansible-role-kubernetes
+            tasks_from: join_control_plane
+          vars:
+            kubernetes_resolved_version: 1.36.8
+            kubernetes_install_version: 1.36.7
+
+        - name: Verify that the images of the running release were pulled
+          ansible.builtin.assert:
+            that:
+              - commands | select('match', '^kubeadm config images pull --kubernetes-version=v1.36.7 ') | list | length == 1
+
+        - name: Remove a node while the API server does not answer
+          environment:
+            MOCK_API_DOWN: "1"
+          block:
+            - name: Run the removal tasks
+              ansible.builtin.include_role:
+                name: ansible-role-kubernetes
+                tasks_from: remove_node
+              vars:
+                kubernetes_remove_nodes: [test-worker01]
+                kubernetes_registry_enabled: false
+                kubernetes_longhorn_enabled: false
+
+            - name: Reject a removal that continued without the API server
+              ansible.builtin.fail:
+                msg: The removal continued although the API server did not answer.
+          rescue:
+            - name: Verify that the removal stopped before it changed the node
+              ansible.builtin.assert:
+                that:
+                  - ansible_failed_task.name == 'Check whether the node is registered in Kubernetes'
+                  - commands | select('match', '^kubeadm reset') | list | length == 0
+      always:
+        - name: Remove the fixture
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ fixture.path }}"
+            - /tmp/cilium

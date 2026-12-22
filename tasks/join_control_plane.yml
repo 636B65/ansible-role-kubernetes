@@ -6,7 +6,9 @@
   tags:
     - join
 
-# kubeadm join pulls the images without retrying (see bootstrap.yml).
+# kubeadm join pulls the images without retrying (see bootstrap.yml). A new
+# controller gets the release the cluster runs, not the pinned one
+# (prerequisites.yml), and kubeadm refuses images newer than itself.
 - name: Pull the control-plane images on this controller
   ansible.builtin.command:
     argv:
@@ -14,7 +16,7 @@
       - config
       - images
       - pull
-      - --kubernetes-version=v{{ kubernetes_resolved_version }}
+      - --kubernetes-version=v{{ kubernetes_install_version | default(kubernetes_resolved_version) }}
       - --cri-socket=unix:///run/containerd/containerd.sock
   register: kubernetes_control_plane_images
   until: kubernetes_control_plane_images is succeeded

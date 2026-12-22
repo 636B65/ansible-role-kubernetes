@@ -37,6 +37,8 @@
 - name: Remove this node from the cluster
   when: inventory_hostname in kubernetes_remove_nodes
   block:
+    # An unreachable API must stop the removal here: skipping the drain and the
+    # Longhorn eviction would reset a node that still holds replicas.
     - name: Check whether the node is registered in Kubernetes
       ansible.builtin.command:
         argv:
@@ -48,9 +50,9 @@
           - "{{ inventory_hostname }}"
           - --output
           - name
+          - --ignore-not-found
       register: kubernetes_remove_node_registered
       changed_when: false
-      failed_when: false
       delegate_to: "{{ kubernetes_first_controller }}"
 
     - name: Stop scheduling Longhorn replicas on the node and evict its replicas
@@ -75,7 +77,7 @@
       delegate_to: "{{ kubernetes_first_controller }}"
       when:
         - kubernetes_longhorn_enabled
-        - kubernetes_remove_node_registered.rc == 0
+        - kubernetes_remove_node_registered.stdout | length > 0
 
     - name: Wait until Longhorn has moved every replica off the node
       ansible.builtin.command:
@@ -101,7 +103,7 @@
       delegate_to: "{{ kubernetes_first_controller }}"
       when:
         - kubernetes_longhorn_enabled
-        - kubernetes_remove_node_registered.rc == 0
+        - kubernetes_remove_node_registered.stdout | length > 0
         - kubernetes_remove_longhorn_eviction.rc | default(1) == 0
 
     - name: Drain the node
@@ -117,7 +119,7 @@
           - --timeout={{ kubernetes_upgrade_drain_timeout }}
       changed_when: true
       delegate_to: "{{ kubernetes_first_controller }}"
-      when: kubernetes_remove_node_registered.rc == 0
+      when: kubernetes_remove_node_registered.stdout | length > 0
 
     - name: Release the API virtual IP and stop the load balancer on a removed controller
       ansible.builtin.systemd:

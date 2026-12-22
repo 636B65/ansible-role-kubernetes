@@ -168,6 +168,10 @@
       {{ 'Upgrading.' if kubernetes_upgrade_node_needed or kubernetes_upgrade_apiserver_reconfigure
       else ('Checking unfinished upgrade cordon.' if kubernetes_upgrade_resume_cordon else 'Nothing to do.') }}
 
+- name: Import the images of the new offline bundle into containerd
+  ansible.builtin.import_tasks: offline_images.yml
+  when: kubernetes_offline_mode
+
 - name: Upgrade this node
   when: kubernetes_upgrade_node_needed or kubernetes_upgrade_apiserver_reconfigure
   block:
@@ -319,13 +323,34 @@
     - inventory_hostname == kubernetes_first_controller
     - kubernetes_upgrade_cilium
 
+- name: Remove a previously unpacked Cilium chart
+  ansible.builtin.file:
+    path: /tmp/cilium
+    state: absent
+  when:
+    - inventory_hostname == kubernetes_first_controller
+    - kubernetes_offline_mode
+    - kubernetes_upgrade_cilium
+    - (':v' ~ kubernetes_cilium_resolved_version ~ '@') not in (kubernetes_upgrade_cilium_image.stdout ~ '@')
+
+- name: Unpack the staged Cilium chart for an offline upgrade
+  ansible.builtin.unarchive:
+    src: "{{ kubernetes_cilium_chart_archive }}"
+    dest: /tmp
+    remote_src: true
+  when:
+    - inventory_hostname == kubernetes_first_controller
+    - kubernetes_offline_mode
+    - kubernetes_upgrade_cilium
+    - (':v' ~ kubernetes_cilium_resolved_version ~ '@') not in (kubernetes_upgrade_cilium_image.stdout ~ '@')
+
 - name: Upgrade Cilium to the pinned release
   ansible.builtin.command:
-    argv:
-      - cilium
-      - upgrade
-      - --version
-      - "{{ kubernetes_cilium_resolved_version }}"
+    argv: >-
+      {{
+        ['cilium', 'upgrade', '--version', kubernetes_cilium_resolved_version]
+        + (['--chart-directory', '/tmp/cilium'] if kubernetes_offline_mode else [])
+      }}
   environment:
     KUBECONFIG: "{{ kubernetes_admin_kubeconfig }}"
   changed_when: true

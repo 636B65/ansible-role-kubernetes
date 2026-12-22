@@ -6,6 +6,23 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.9.9] - 2026-12-23
+
+### Fixed
+
+- Offline upgrades now work with a new bundle. `examples/upgrade.yml` imports its
+  images on every node before the first controller is upgraded, and
+  `cilium upgrade` uses the staged chart instead of downloading one. Playbooks of
+  your own need the same first play; see [offline installation](docs/offline.md#upgrade-an-offline-cluster).
+- `examples/remove-node.yml` stops when the API server does not answer. Before, it
+  took the node for unregistered, skipped the drain and the Longhorn eviction, and
+  reset it anyway.
+- A controller that joins a cluster on an older release than `kubernetes_version`
+  pulls the images of the running release; kubeadm refused the newer ones.
+- `kubernetes_prometheus_stack_enabled` installs Helm also when nothing else needs it.
+- A Grafana admin password may contain commas and backslashes, and no longer
+  shows up in the process list during the installation.
+
 ## [3.9.8] - 2026-12-19
 
 ### Changed

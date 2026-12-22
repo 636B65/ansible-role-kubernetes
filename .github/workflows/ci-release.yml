@@ -63,6 +63,7 @@ jobs:
         run: |
           ansible-playbook -i tests/inventory.yml tests/operations.yml
           ansible-playbook -i tests/inventory.yml tests/upgrade-cordon.yml
+          ansible-playbook -i tests/inventory.yml tests/commands.yml
           output="$RUNNER_TEMP/kubernetes-role-operations"
           sudo nft --check --file "$output/kubernetes-firewall.nft"
           shellcheck "$output/kubernetes-etcd-backup.sh" \
