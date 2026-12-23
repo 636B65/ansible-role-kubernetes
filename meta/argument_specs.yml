@@ -109,7 +109,7 @@ argument_specs:
       kubernetes_cert_manager_version:
         type: str
         description: cert-manager Helm chart version.
-        default: v1.21.3
+        default: v1.22.0
       kubernetes_argocd_version:
         type: str
         description: Argo CD (argo-cd) Helm chart version.
