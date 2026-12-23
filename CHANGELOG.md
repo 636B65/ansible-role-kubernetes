@@ -512,7 +512,9 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.8...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.10.0...HEAD
+[3.10.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.9...v3.10.0
+[3.9.9]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.8...v3.9.9
 [3.9.8]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.7...v3.9.8
 [3.9.7]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.6...v3.9.7
 [3.9.6]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.5...v3.9.6
