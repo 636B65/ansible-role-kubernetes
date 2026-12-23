@@ -117,7 +117,7 @@ argument_specs:
       kubernetes_velero_version:
         type: str
         description: Velero Helm chart version.
-        default: 12.2.5
+        default: 12.2.6
       kubernetes_velero_aws_plugin_version:
         type: str
         description: Version of the Velero plugin for AWS (S3-compatible storage).
