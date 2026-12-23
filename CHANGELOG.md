@@ -6,6 +6,25 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-23
+
+### Changed
+
+- Update cert-manager from 1.21.3 to 1.22.0. Read its
+  [upgrade notes](https://cert-manager.io/docs/releases/upgrading/upgrading-1.21-1.22/)
+  first: ECDSA certificates without a `size` get P-384 keys at their next renewal, and
+  the webhook rejects more invalid certificates. If you roll back, use 1.21.4 or
+  later: `kubernetes_cert_manager_version: v1.21.4`.
+- Update Longhorn from 1.13.0 to 1.13.1, which fixes data loss in V1 volumes while a
+  replica is rebuilt. If you use V2 volumes and come from Longhorn 1.12.0 or 1.12.1,
+  detach them before the upgrade. The iSCSI port (TCP 3260) is no longer open to other
+  pods and hosts.
+- Update kube-prometheus-stack from 96.2.1 to 96.9.1 (Prometheus Operator 0.96),
+  Traefik chart from 43.3.0 to 43.3.1, Velero chart from 12.2.5 to 12.2.6 and
+  metrics-server from 0.9.1 to 0.9.2.
+- Install the Velero chart from its new repository,
+  `https://velero-io.github.io/helm-chart`. The project has moved there.
+
 ## [3.9.9] - 2026-12-23
 
 ### Fixed

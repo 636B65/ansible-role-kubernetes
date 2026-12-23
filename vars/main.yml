@@ -282,7 +282,7 @@ kubernetes_addons: >-
         'name': 'velero',
         'enabled': kubernetes_velero_enabled | bool,
         'chart': 'velero',
-        'repo': 'https://vmware-tanzu.github.io/helm-charts',
+        'repo': 'https://velero-io.github.io/helm-chart',
         'version': kubernetes_velero_version,
         'namespace': kubernetes_velero_namespace,
         'values': kubernetes_velero_values | combine(kubernetes_addons_extra_values['velero'] | default({}), recursive=True),

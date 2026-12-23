@@ -51,7 +51,7 @@ kubernetes_traefik_version: "43.3.1"
 kubernetes_cert_manager_version: "v1.22.0"
 # renovate: datasource=helm registryUrl=https://argoproj.github.io/argo-helm depName=argo-cd
 kubernetes_argocd_version: "10.20.12"
-# renovate: datasource=helm registryUrl=https://vmware-tanzu.github.io/helm-charts depName=velero
+# renovate: datasource=helm registryUrl=https://velero-io.github.io/helm-chart depName=velero
 kubernetes_velero_version: "12.2.6"
 # renovate: datasource=docker depName=velero/velero-plugin-for-aws
 kubernetes_velero_aws_plugin_version: "v1.14.5"
