@@ -101,7 +101,7 @@ argument_specs:
       kubernetes_headlamp_version:
         type: str
         description: Headlamp Helm chart version.
-        default: 0.46.0
+        default: 0.47.0
       kubernetes_traefik_version:
         type: str
         description: Traefik Helm chart version (ingress add-on).
