@@ -322,7 +322,7 @@ All components are pinned in `defaults/main.yml`:
 | `kubernetes_headlamp_version` | `0.46.0` |
 | `kubernetes_traefik_version` | `43.3.1` |
 | `kubernetes_cert_manager_version` | `v1.22.0` |
-| `kubernetes_argocd_version` | `10.20.12` |
+| `kubernetes_argocd_version` | `10.20.14` |
 | `kubernetes_velero_version` | `12.2.6` |
 | `kubernetes_velero_aws_plugin_version` | `v1.14.5` |
 
