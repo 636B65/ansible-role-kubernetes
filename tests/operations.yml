@@ -258,7 +258,7 @@
           - "kubernetes_headlamp_values.service == {'type': 'ClusterIP'}"
           - kubernetes_headlamp_values.securityContext.capabilities.drop == ['ALL']
           - kubernetes_headlamp_values.podSecurityContext.seccompProfile.type == 'RuntimeDefault'
-          - kubernetes_headlamp_image == 'ghcr.io/headlamp-k8s/headlamp:v0.46.0'
+          - kubernetes_headlamp_image == 'ghcr.io/headlamp-k8s/headlamp:v' ~ kubernetes_headlamp_version
 
     - name: Verify the Headlamp values for a NodePort service
       ansible.builtin.assert:

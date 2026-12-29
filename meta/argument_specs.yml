@@ -97,15 +97,15 @@ argument_specs:
       kubernetes_prometheus_stack_version:
         type: str
         description: kube-prometheus-stack Helm chart version.
-        default: 96.9.1
+        default: 96.11.1
       kubernetes_headlamp_version:
         type: str
         description: Headlamp Helm chart version.
-        default: 0.46.0
+        default: 0.47.0
       kubernetes_traefik_version:
         type: str
         description: Traefik Helm chart version (ingress add-on).
-        default: 43.3.1
+        default: 43.4.0
       kubernetes_cert_manager_version:
         type: str
         description: cert-manager Helm chart version.
@@ -113,7 +113,7 @@ argument_specs:
       kubernetes_argocd_version:
         type: str
         description: Argo CD (argo-cd) Helm chart version.
-        default: 10.20.12
+        default: 10.20.14
       kubernetes_velero_version:
         type: str
         description: Velero Helm chart version.

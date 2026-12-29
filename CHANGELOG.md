@@ -6,6 +6,22 @@ All notable changes to this role are documented here. The format follows
 
 ## [Unreleased]
 
+## [3.10.1] - 2026-12-29
+
+### Changed
+
+- Update Argo CD to chart 10.20.14, Headlamp to 0.47.0, kube-prometheus-stack
+  to 96.11.1 and Traefik to chart 43.4.0.
+- Update ShellCheck to 0.12.0 and the Renovate action to 48.0.4. Keep separate
+  Ansible dependencies for Python 3.12 and 3.13 or later.
+
+### Fixed
+
+- Read the second play recap directly in the idempotence check so an early
+  grep match cannot hide a change on large clusters under `pipefail`.
+- Verify the Headlamp image tag against the configured chart version so
+  version updates no longer require a second pin in the template tests.
+
 ## [3.10.0] - 2026-12-23
 
 ### Changed
@@ -512,7 +528,8 @@ Read the upgrade notes below before running it against an existing cluster.
   registry on replicated Longhorn storage with offline staging of the Cilium
   chart and images.
 
-[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.10.0...HEAD
+[Unreleased]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.10.1...HEAD
+[3.10.1]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.10.0...v3.10.1
 [3.10.0]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.9...v3.10.0
 [3.9.9]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.8...v3.9.9
 [3.9.8]: https://github.com/636B65/ansible-role-kubernetes/compare/v3.9.7...v3.9.8
