@@ -20,7 +20,7 @@ echo "Second run: every task must report ok or skipped"
 ansible-playbook "$@" | tee "${log_directory}/second.log"
 
 recap="$(sed -n '/^PLAY RECAP/,$p' "${log_directory}/second.log")"
-if printf '%s\n' "${recap}" | grep -Eq 'changed=[1-9]|failed=[1-9]|unreachable=[1-9]'; then
+if grep -Eq 'changed=[1-9]|failed=[1-9]|unreachable=[1-9]' <<< "${recap}"; then
     echo
     echo "Idempotence check failed. Tasks that reported changes:"
     awk '/^TASK \[/ { task = $0 } /^changed: / { print task; print "  " $0 }' \

@@ -17,6 +17,8 @@ All notable changes to this role are documented here. The format follows
 
 ### Fixed
 
+- Read the second play recap directly in the idempotence check so an early
+  grep match cannot hide a change on large clusters under `pipefail`.
 - Verify the Headlamp image tag against the configured chart version so
   version updates no longer require a second pin in the template tests.
 
